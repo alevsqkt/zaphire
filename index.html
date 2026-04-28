@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Maison Joyitas | Alta Joyería y Relojería</title>
+    
+    <!-- Tipografía: Playfair Display (Serif para Títulos) e Inter (Sans-Serif para Cuerpos) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           1. DESIGN TOKENS (Estética Maison)
+        ========================================= */
+        :root {
+            /* Paleta Maison */
+            --color-bg: #FBFBF9; /* Blanco hueso muy sutil */
+            --color-text: #121212; /* Negro profundo */
+            --color-text-muted: #666666;
+            --color-gold: #C5A059; /* Oro mate elegante */
+            --color-border: #E8E8E8;
+            --color-white: #FFFFFF;
+            
+            /* Tipografía */
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Inter', sans-serif;
+            
+            /* Espaciado de Alta Costura (Amplio) */
+            --space-xs: 0.5rem;
+            --space-sm: 1rem;
+            --space-md: 2rem;
+            --space-lg: 4rem;
+            --space-xl: 6rem;
+            
+            /* Transiciones Suaves */
+            --transition-slow: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            --transition-med: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        /* =========================================
+           2. RESET & BASE
+        ========================================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: var(--font-serif);
+            font-weight: 400;
+            letter-spacing: 0.02em;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        button, input { font-family: inherit; }
+        button { cursor: pointer; border: none; background: transparent; }
+        img { max-width: 100%; display: block; }
+
+        /* =========================================
+           3. LAYOUT GLOBAL & COMPONENTES
+        ========================================= */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 var(--space-md);
+        }
+
+        /* Header / Navbar */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(251, 251, 249, 0.95);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--color-border);
+            padding: var(--space-sm) 0;
+            transition: var(--transition-med);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: var(--space-sm);
+        }
+
+        .action-btn {
+            position: relative;
+            padding: var(--space-xs);
+            color: var(--color-text);
+            transition: var(--transition-med);
+        }
+
+        .action-btn:hover { color: var(--color-gold); }
+
+        .action-btn svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.5; fill: none; }
+
+        .badge {
+            position: absolute;
+            top: 0; right: 0;
+            background: var(--color-gold);
+            color: var(--color-white);
+            font-size: 0.65rem;
+            width: 16px; height: 16px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0;
+            transform: scale(0);
+            transition: var(--transition-med);
+        }
+
+        .badge.active { opacity: 1; transform: scale(1); }
+
+        /* Botones Premium */
+        .btn-primary {
+            display: inline-block;
+            background: var(--color-text);
+            color: var(--color-white);
+            padding: 1rem 2rem;
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            border: 1px solid var(--color-text);
+            transition: var(--transition-med);
+            text-align: center;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-bg);
+            color: var(--color-text);
+        }
+
+        .btn-primary:disabled {
+            background: var(--color-border);
+            border-color: var(--color-border);
+            color: var(--color-text-muted);
+            cursor: not-allowed;
+        }
+
+        /* Vistas (SPA Router) */
+        .view {
+            display: none;
+            opacity: 0;
+            animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            padding-bottom: var(--space-xl);
+        }
+        
+        .view.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =========================================
+           4. VISTA: TIENDA (CATÁLOGO)
+        ========================================= */
+        /* Filtros */
+        .filters {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-md);
+            margin: var(--space-lg) 0;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            color: var(--color-text-muted);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding-bottom: 4px;
+            border-bottom: 1px solid transparent;
+            transition: var(--transition-med);
+        }
+
+        .filter-btn:hover { color: var(--color-text); }
+        
+        .filter-btn.active {
+            color: var(--color-text);
+            border-bottom-color: var(--color-gold);
+        }
+
+        /* Grilla Responsiva (1 a 4 columnas) */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--space-md);
+            row-gap: var(--space-lg);
+        }
+
+        @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (min-width: 1280px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+
+        /* Tarjeta de Producto */
+        .product-card {
+            group: product;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-image-container {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 3/4;
+            background-color: #F0F0F0;
+            margin-bottom: var(--space-sm);
+        }
+
+        .product-image-container img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .product-card:hover .product-image-container img {
+            transform: scale(1.05);
+        }
+
+        .fav-btn {
+            position: absolute;
+            top: 1rem; right: 1rem;
+            z-index: 10;
+            background: var(--color-white);
+            border-radius: 50%;
+            width: 36px; height: 36px;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: var(--transition-med);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .product-card:hover .fav-btn { opacity: 1; transform: translateY(0); }
+        .fav-btn.is-fav svg { fill: var(--color-text); stroke: var(--color-text); }
+        
+        /* Ocultar fav-btn en móviles hasta hover, o siempre visible (mejor siempre visible en móviles) */
+        @media (max-width: 1023px) { .fav-btn { opacity: 1; transform: translateY(0); } }
+
+        .product-info { text-align: center; }
+
+        .product-brand {
+            font-size: 0.7rem;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.2rem;
+        }
+
+        .product-name {
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-price {
+            font-size: 0.9rem;
+            color: var(--color-text);
+        }
+
+        .stock-label {
+            font-size: 0.7rem;
+            color: var(--color-gold);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 0.5rem;
+        }
+
+        /* =========================================
+           5. VISTA: PRODUCTO DETALLADO
+        ========================================= */
+        .product-detail-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--space-lg);
+            margin-top: var(--space-md);
+        }
+
+        @media (min-width: 900px) {
+            .product-detail-layout { grid-template-columns: 1fr 1fr; align-items: center; }
+        }
+
+        .detail-image {
+            width: 100%;
+            aspect-ratio: 4/5;
+            object-fit: cover;
+        }
+
+        .detail-info {
+            padding: var(--space-md) 0;
+        }
+
+        .detail-category {
+            font-size: 0.8rem;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+        }
+
+        .detail-title {
+            font-size: 2.5rem;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+
+        .detail-price {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+
+        .detail-desc {
+            color: var(--color-text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+            line-height: 1.8;
+            max-width: 500px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-top: var(--space-md);
+            margin-bottom: var(--space-lg);
+            cursor: pointer;
+            transition: var(--transition-med);
+        }
+
+        .back-btn:hover { color: var(--color-gold); }
+
+        /* =========================================
+           6. COMPONENTE: CARRITO (DRAWER)
+        ========================================= */
+        .drawer-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition-med);
+            backdrop-filter: blur(2px);
+        }
+
+        .drawer-overlay.active { opacity: 1; visibility: visible; }
+
+        .drawer {
+            position: fixed;
+            top: 0; right: 0;
+            width: 100%; max-width: 450px;
+            height: 100vh;
+            background: var(--color-bg);
+            z-index: 1001;
+            transform: translateX(100%);
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.05);
+        }
+
+        .drawer.active { transform: translateX(0); }
+
+        .drawer-header {
+            padding: var(--space-md);
+            border-bottom: 1px solid var(--color-border);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .drawer-title { font-size: 1.25rem; }
+        
+        .close-btn { color: var(--color-text); }
+
+        .drawer-body {
+            flex-grow: 1;
+            padding: var(--space-md);
+            overflow-y: auto;
+        }
+
+        .cart-empty-msg {
+            text-align: center;
+            color: var(--color-text-muted);
+            margin-top: var(--space-lg);
+            font-family: var(--font-serif);
+            font-style: italic;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
+            padding-bottom: var(--space-md);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .cart-item img {
+            width: 80px; height: 100px;
+            object-fit: cover;
+        }
+
+        .cart-item-info { flex-grow: 1; display: flex; flex-direction: column; justify-content: center;}
+        
+        .cart-item-title { font-family: var(--font-serif); font-size: 1rem; margin-bottom: 0.25rem; }
+        .cart-item-price { font-size: 0.9rem; color: var(--color-text-muted); margin-bottom: 0.5rem; }
+        
+        .cart-item-remove {
+            font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted);
+            text-decoration: underline; text-underline-offset: 4px;
+        }
+
+        .drawer-footer {
+            padding: var(--space-md);
+            border-top: 1px solid var(--color-border);
+            background: var(--color-bg);
+        }
+
+        .cart-total-row {
+            display: flex; justify-content: space-between;
+            font-size: 1.1rem; margin-bottom: var(--space-md);
+            font-family: var(--font-serif);
+        }
+
+        /* =========================================
+           7. VISTA: CHECKOUT (Minimalista)
+        ========================================= */
+        .checkout-layout {
+            max-width: 600px;
+            margin: var(--space-lg) auto 0;
+        }
+
+        .checkout-title {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: var(--space-lg);
+        }
+
+        .form-group { margin-bottom: var(--space-md); }
+        
+        .form-label {
+            display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em;
+            margin-bottom: 0.5rem; color: var(--color-text-muted);
+        }
+        
+        .form-input {
+            width: 100%; padding: 1rem;
+            background: transparent; border: 1px solid var(--color-border);
+            font-size: 1rem; color: var(--color-text);
+            transition: var(--transition-med);
+        }
+        
+        .form-input:focus { outline: none; border-color: var(--color-text); }
+
+        .checkout-summary {
+            background: var(--color-white);
+            padding: var(--space-md);
+            margin-bottom: var(--space-lg);
+            border: 1px solid var(--color-border);
+        }
+
+        .loader {
+            display: none;
+            width: 30px; height: 30px;
+            border: 2px solid var(--color-border);
+            border-top-color: var(--color-text);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Mensaje de Éxito */
+        .success-msg {
+            text-align: center;
+            padding: var(--space-xl) 0;
+        }
+        .success-msg svg { width: 60px; height: 60px; stroke: var(--color-gold); margin-bottom: var(--space-md); }
+        .success-msg h2 { font-size: 2.5rem; margin-bottom: 1rem; }
+        .success-msg p { color: var(--color-text-muted); max-width: 400px; margin: 0 auto var(--space-lg); }
+
+    </style>
+</head>
+<body>
+
+    <!-- Header (Navbar) -->
+    <header class="header">
+        <div class="container header-content">
+            <!-- Icono menú móvil (visual) -->
+            <div class="header-actions" style="visibility: hidden;">
+                <button class="action-btn"><svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
+            </div>
+            
+            <div class="brand" onclick="router.navigate('store')">Maison Joyitas</div>
+            
+            <div class="header-actions">
+                <button class="action-btn" onclick="app.toggleCart()">
+                    <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                    <span class="badge" id="cart-badge">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container" id="app-root">
+        <!-- VISTA: TIENDA -->
+        <section id="view-store" class="view active">
+            <nav class="filters" id="category-filters">
+                <!-- Filtros renderizados por JS -->
+            </nav>
+            <div class="grid" id="product-grid">
+                <!-- Productos renderizados por JS -->
+            </div>
+        </section>
+
+        <!-- VISTA: DETALLE PRODUCTO -->
+        <section id="view-product" class="view">
+            <button class="back-btn" onclick="router.navigate('store')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                Volver a la colección
+            </button>
+            <div id="product-detail-container">
+                <!-- Detalle renderizado por JS -->
+            </div>
+        </section>
+
+        <!-- VISTA: CHECKOUT -->
+        <section id="view-checkout" class="view">
+            <button class="back-btn" onclick="router.navigate('store')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                Volver a la tienda
+            </button>
+            <div class="checkout-layout" id="checkout-container">
+                <!-- Checkout Form o Success Msg renderizado por JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- COMPONENTE: CARRITO LATERAL (DRAWER) -->
+    <div class="drawer-overlay" id="cart-overlay" onclick="app.toggleCart()"></div>
+    <div class="drawer" id="cart-drawer">
+        <div class="drawer-header">
+            <h2 class="drawer-title">Su Bolsa de Compra</h2>
+            <button class="close-btn action-btn" onclick="app.toggleCart()">
+                <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+        <div class="drawer-body" id="cart-items">
+            <!-- Items renderizados por JS -->
+        </div>
+        <div class="drawer-footer">
+            <div class="cart-total-row">
+                <span>Subtotal</span>
+                <span id="cart-total">$0.00</span>
+            </div>
+            <button class="btn-primary" id="btn-checkout" onclick="app.goToCheckout()">Proceder al Pago</button>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         LÓGICA DE LA APLICACIÓN (ES6+)
+    =========================================== -->
+    <script>
+        // 1. DATASET: 15 Productos de Alta Gama (Unsplash high-res)
+        const catalogData = [
+            // Joyas
+            { id: 'j1', name: 'Collar de Diamantes Étoile', category: 'Joyas', price: 12500, stock: 2, image: 'https://images.unsplash.com/photo-1599643478514-4a1101889814?auto=format&fit=crop&w=800&q=80', description: 'Oro blanco de 18 quilates con diamantes talla brillante pavé. Una pieza maestra de luz y elegancia.' },
+            { id: 'j2', name: 'Anillo Solitario Royale', category: 'Joyas', price: 8900, stock: 1, image: 'https://images.unsplash.com/photo-1605100804763-247f67b2548e?auto=format&fit=crop&w=800&q=80', description: 'Platino puro con un zafiro azul profundo central rodeado de halos de diamantes.' },
+            { id: 'j3', name: 'Pendientes Perle', category: 'Joyas', price: 3200, stock: 5, image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=800&q=80', description: 'Perlas de los mares del sur cultivadas, engarzadas en oro amarillo.' },
+            { id: 'j4', name: 'Brazalete Panthère', category: 'Joyas', price: 15400, stock: 0, image: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=800&q=80', description: 'Eslabones articulados en oro rosa de 18 quilates. Agotado por alta demanda.' },
+            { id: 'j5', name: 'Gargantilla Lumière', category: 'Joyas', price: 5600, stock: 3, image: 'https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?auto=format&fit=crop&w=800&q=80', description: 'Oro amarillo entrelazado con una caída perfecta sobre la clavícula.' },
+            { id: 'j6', name: 'Anillo Corona', category: 'Joyas', price: 4200, stock: 4, image: 'https://images.unsplash.com/photo-1602752250014-41d2fb1b83e4?auto=format&fit=crop&w=800&q=80', description: 'Diseño arquitectónico en oro rosa con incrustaciones sutiles.' },
+            // Relojes
+            { id: 'r1', name: 'Chronographe Classic', category: 'Relojes', price: 24000, stock: 2, image: 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=800&q=80', description: 'Movimiento mecánico automático. Caja de acero inoxidable y esfera negra guilloché.' },
+            { id: 'r2', name: 'Oyster Elegance', category: 'Relojes', price: 18500, stock: 1, image: 'https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?auto=format&fit=crop&w=800&q=80', description: 'Caja de 36mm en oro Everose. Un clásico atemporal de precisión.' },
+            { id: 'r3', name: 'Tourbillon Squelette', category: 'Relojes', price: 85000, stock: 0, image: 'https://images.unsplash.com/photo-1548171915-e7afaca04cb2?auto=format&fit=crop&w=800&q=80', description: 'Alta complicación relojera revelada a través de un cristal de zafiro.' },
+            { id: 'r4', name: 'Nautilus Sport', category: 'Relojes', price: 32000, stock: 2, image: 'https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=800&q=80', description: 'Deportivo elegante con esfera azul degradado.' },
+            { id: 'r5', name: 'Tank Heritage', category: 'Relojes', price: 11200, stock: 4, image: 'https://images.unsplash.com/photo-1509048191080-d2984bad6ae5?auto=format&fit=crop&w=800&q=80', description: 'Líneas puras y estética art déco. Correa de piel de aligátor negra.' },
+            { id: 'r6', name: 'Lunaire Phase', category: 'Relojes', price: 21000, stock: 3, image: 'https://images.unsplash.com/photo-1587836374828-cb4387061d01?auto=format&fit=crop&w=800&q=80', description: 'Indicador de fases lunares astronómicas sobre esfera esmaltada.' },
+            // Ediciones Limitadas
+            { id: 'e1', name: 'Collar Alta Costura "París"', category: 'Ediciones Limitadas', price: 145000, stock: 1, image: 'https://images.unsplash.com/photo-1596944924616-7b38e7cfac36?auto=format&fit=crop&w=800&q=80', description: 'Pieza única creada para la semana de la moda. 150 quilates de belleza.' },
+            { id: 'e2', name: 'Anillo "Gota de Sangre"', category: 'Ediciones Limitadas', price: 45000, stock: 1, image: 'https://images.unsplash.com/photo-1605100804763-247f67b2548e?auto=format&fit=crop&w=800&q=80', description: 'Rubí birmano central sin tratamiento térmico. Rareza absoluta.' },
+            { id: 'e3', name: 'Broche Imperial', category: 'Ediciones Limitadas', price: 68000, stock: 0, image: 'https://images.unsplash.com/photo-1598560917505-59a3ad559071?auto=format&fit=crop&w=800&q=80', description: 'Inspirado en la naturaleza, con diamantes talla marquesa. Vendido.' }
+        ];
+
+        // 2. GESTIÓN DE ESTADO (Single Source of Truth)
+        const state = {
+            view: 'store', // 'store', 'product', 'checkout'
+            activeProduct: null,
+            filterCategory: 'Todos',
+            products: catalogData,
+            cart: [],
+            favorites: [],
+            user: null
+        };
+
+        // Persistencia (Cargar desde LocalStorage)
+        const loadState = () => {
+            const saved = localStorage.getItem('maisonJoyitas');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                state.cart = parsed.cart || [];
+                state.favorites = parsed.favorites || [];
+                // Actualizar stock basado en carrito cargado (simplificado para el demo)
+                state.cart.forEach(item => {
+                    const prod = state.products.find(p => p.id === item.id);
+                    if(prod) prod.stock -= item.quantity;
+                });
+            }
+        };
+
+        const saveState = () => {
+            localStorage.setItem('maisonJoyitas', JSON.stringify({
+                cart: state.cart,
+                favorites: state.favorites
+            }));
+        };
+
+        // 3. UTILIDADES FORMATO
+        const formatCurrency = (num) => {
+            return new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 }).format(num);
+        };
+
+        // 4. ROUTER SIMPLE
+        const router = {
+            navigate: (viewName, params = null) => {
+                state.view = viewName;
+                if (params && params.id) state.activeProduct = params.id;
+                
+                // Ocultar todas las vistas
+                document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+                
+                // Mostrar la nueva vista
+                const activeEl = document.getElementById(`view-${viewName}`);
+                if (activeEl) activeEl.classList.add('active');
+
+                // Cerrar carrito si está abierto
+                app.closeCart();
+                
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                render();
+            }
+        };
+
+        // 5. FUNCIONES DE LÓGICA DE NEGOCIO
+        const app = {
+            init: () => {
+                loadState();
+                render();
+            },
+
+            // Carrito
+            toggleCart: () => {
+                const drawer = document.getElementById('cart-drawer');
+                const overlay = document.getElementById('cart-overlay');
+                const isActive = drawer.classList.contains('active');
+                
+                if (isActive) {
+                    drawer.classList.remove('active');
+                    overlay.classList.remove('active');
+                } else {
+                    drawer.classList.add('active');
+                    overlay.classList.add('active');
+                }
+            },
+            
+            closeCart: () => {
+                document.getElementById('cart-drawer').classList.remove('active');
+                document.getElementById('cart-overlay').classList.remove('active');
+            },
+
+            addToCart: (productId) => {
+                const product = state.products.find(p => p.id === productId);
+                if (!product || product.stock <= 0) return;
+
+                const cartItem = state.cart.find(item => item.id === productId);
+                if (cartItem) {
+                    if (cartItem.quantity < product.stock) {
+                        cartItem.quantity++;
+                    }
+                } else {
+                    state.cart.push({ id: product.id, name: product.name, price: product.price, image: product.image, quantity: 1 });
+                }
+                
+                // Reducir stock temporalmente
+                product.stock--;
+                saveState();
+                render();
+                app.toggleCart(); // Abrir carrito al agregar
+            },
+
+            removeFromCart: (productId) => {
+                const cartIndex = state.cart.findIndex(item => item.id === productId);
+                if (cartIndex > -1) {
+                    const item = state.cart[cartIndex];
+                    // Devolver stock
+                    const product = state.products.find(p => p.id === productId);
+                    if(product) product.stock += item.quantity;
+                    
+                    state.cart.splice(cartIndex, 1);
+                    saveState();
+                    render();
+                }
+            },
+
+            // Favoritos
+            toggleFavorite: (e, productId) => {
+                e.stopPropagation(); // Evitar navegar al producto
+                const index = state.favorites.indexOf(productId);
+                if (index > -1) state.favorites.splice(index, 1);
+                else state.favorites.push(productId);
+                
+                saveState();
+                render();
+            },
+
+            // Filtros
+            setFilter: (category) => {
+                state.filterCategory = category;
+                render();
+            },
+
+            // Checkout
+            goToCheckout: () => {
+                if (state.cart.length === 0) return;
+                router.navigate('checkout');
+            },
+
+            processPayment: (e) => {
+                e.preventDefault();
+                const container = document.getElementById('checkout-container');
+                
+                // 1. Mostrar Loader
+                container.innerHTML = `<div style="text-align:center; padding: 4rem 0;"><div class="loader" style="display:block;"></div><p style="margin-top:2rem; font-family:var(--font-serif); font-style:italic;">Procesando su solicitud de pago segura...</p></div>`;
+                
+                // 2. Simular espera y éxito
+                setTimeout(() => {
+                    // Vaciar carrito
+                    state.cart = [];
+                    saveState();
+                    
+                    container.innerHTML = `
+                        <div class="success-msg view active">
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                            <h2>Merci Beaucoup</h2>
+                            <p>Su orden ha sido confirmada. Un asesor de la Maison se pondrá en contacto con usted en breve para coordinar la entrega segura de sus piezas.</p>
+                            <button class="btn-primary" style="width: auto;" onclick="router.navigate('store')">Retornar al Catálogo</button>
+                        </div>
+                    `;
+                    renderCart(); // Actualizar UI del carrito a 0
+                }, 2500);
+            }
+        };
+
+        // 6. FUNCIONES DE RENDERIZADO (Inyección Dinámica)
+        const render = () => {
+            if (state.view === 'store') renderStore();
+            else if (state.view === 'product') renderProductDetail();
+            else if (state.view === 'checkout') renderCheckout();
+            
+            renderCart();
+        };
+
+        const renderStore = () => {
+            // Renderizar Filtros
+            const categories = ['Todos', ...new Set(catalogData.map(p => p.category))];
+            const filtersHTML = categories.map(cat => 
+                `<button class="filter-btn ${state.filterCategory === cat ? 'active' : ''}" onclick="app.setFilter('${cat}')">${cat}</button>`
+            ).join('');
+            document.getElementById('category-filters').innerHTML = filtersHTML;
+
+            // Filtrar productos
+            const filteredProducts = state.filterCategory === 'Todos' 
+                ? state.products 
+                : state.products.filter(p => p.category === state.filterCategory);
+
+            // Renderizar Grilla
+            const gridHTML = filteredProducts.map(p => {
+                const isFav = state.favorites.includes(p.id);
+                const isAgotado = p.stock === 0;
+                
+                return `
+                    <article class="product-card" onclick="router.navigate('product', {id: '${p.id}'})">
+                        <div class="product-image-container">
+                            <button class="fav-btn ${isFav ? 'is-fav' : ''}" onclick="app.toggleFavorite(event, '${p.id}')" aria-label="Agregar a favoritos">
+                                <svg viewBox="0 0 24 24" width="16" height="16"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                            </button>
+                            <img src="${p.image}" alt="${p.name}" loading="lazy">
+                        </div>
+                        <div class="product-info">
+                            <div class="product-brand">${p.category}</div>
+                            <h3 class="product-name">${p.name}</h3>
+                            <div class="product-price">${formatCurrency(p.price)}</div>
+                            ${isAgotado ? '<div class="stock-label">Agotado Temporalmente</div>' : ''}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+            document.getElementById('product-grid').innerHTML = gridHTML;
+        };
+
+        const renderProductDetail = () => {
+            const p = state.products.find(prod => prod.id === state.activeProduct);
+            if (!p) { router.navigate('store'); return; }
+            
+            const isAgotado = p.stock === 0;
+
+            const html = `
+                <div class="product-detail-layout">
+                    <div>
+                        <img src="${p.image}" alt="${p.name}" class="detail-image">
+                    </div>
+                    <div class="detail-info">
+                        <div class="detail-category">${p.category}</div>
+                        <h1 class="detail-title">${p.name}</h1>
+                        <div class="detail-price">${formatCurrency(p.price)}</div>
+                        <p class="detail-desc">${p.description}</p>
+                        
+                        <button class="btn-primary" ${isAgotado ? 'disabled' : ''} onclick="app.addToCart('${p.id}')">
+                            ${isAgotado ? 'Agotado Temporalmente' : 'Añadir a la Bolsa'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('product-detail-container').innerHTML = html;
+        };
+
+        const renderCart = () => {
+            const badge = document.getElementById('cart-badge');
+            const itemsContainer = document.getElementById('cart-items');
+            const totalContainer = document.getElementById('cart-total');
+            const btnCheckout = document.getElementById('btn-checkout');
+
+            // Actualizar Badge
+            const totalItems = state.cart.reduce((sum, item) => sum + item.quantity, 0);
+            badge.innerText = totalItems;
+            if (totalItems > 0) badge.classList.add('active');
+            else badge.classList.remove('active');
+
+            // Actualizar Items en Drawer
+            if (state.cart.length === 0) {
+                itemsContainer.innerHTML = `<p class="cart-empty-msg">Su bolsa de compras está vacía.</p>`;
+                btnCheckout.disabled = true;
+                totalContainer.innerText = formatCurrency(0);
+                return;
+            }
+
+            btnCheckout.disabled = false;
+            let total = 0;
+            const itemsHTML = state.cart.map(item => {
+                total += item.price * item.quantity;
+                return `
+                    <div class="cart-item">
+                        <img src="${item.image}" alt="${item.name}">
+                        <div class="cart-item-info">
+                            <div class="cart-item-title">${item.name}</div>
+                            <div class="cart-item-price">${formatCurrency(item.price)} (x${item.quantity})</div>
+                            <button class="cart-item-remove" onclick="app.removeFromCart('${item.id}')">Remover</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            itemsContainer.innerHTML = itemsHTML;
+            totalContainer.innerText = formatCurrency(total);
+        };
+
+        const renderCheckout = () => {
+            const total = state.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            const html = `
+                <h1 class="checkout-title">Finalizar Compra</h1>
+                
+                <div class="checkout-summary">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:1rem; font-family:var(--font-serif);">
+                        <span>Total de la Orden</span>
+                        <span>${formatCurrency(total)}</span>
+                    </div>
+                </div>
+
+                <form onsubmit="app.processPayment(event)">
+                    <div class="form-group">
+                        <label class="form-label">Nombre Completo</label>
+                        <input type="text" class="form-input" required placeholder="Titular de la tarjeta">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Correo Electrónico</label>
+                        <input type="email" class="form-input" required placeholder="correo@ejemplo.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Número de Tarjeta (Simulado)</label>
+                        <input type="text" class="form-input" required placeholder="4000 1234 5678 9010" pattern="[0-9]{16}" title="16 dígitos de tarjeta">
+                    </div>
+                    
+                    <button type="submit" class="btn-primary" style="margin-top: 1rem;">Confirmar y Pagar</button>
+                </form>
+            `;
+            document.getElementById('checkout-container').innerHTML = html;
+        };
+
+        // 7. INICIALIZAR APP AL CARGAR EL DOM
+        document.addEventListener('DOMContentLoaded', app.init);
+
+    </script>
+</body>
+</html>
